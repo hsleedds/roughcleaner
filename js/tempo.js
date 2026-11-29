@@ -51,11 +51,20 @@ function injectCSS() {
 function load() { try { return { ...DEF, ...JSON.parse(localStorage.getItem(KEY) || '{}') }; } catch (e) { return { ...DEF }; } }
 function save(st) { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) {} }
 
-export function mountTempo(root, { audioBase = 'audio/' } = {}) {
+export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   injectCSS();
   const st = load();
+  // 분석에서 넘어온 「내 템포」(실제 초) — 너무 동떨어진 값은 쓰지 않음
+  const okC = c => c && c.back > 0.2 && c.back < 3 && c.down > 0.08 && c.down < 1.2;
+  if (okC(custom)) {
+    st.custom = st.custom || {};
+    const m = custom.mode === 'putt' ? 'putt' : 'full';
+    st.custom[m] = { back: custom.back, down: custom.down };
+    if (useCustom) { st.mode = m; st.step = 3; }
+    save(st);
+  }
   const hasVib = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-  if (!['wood', 'bell', 'vib'].includes(st.sound) || (st.sound === 'vib' && !hasVib)) st.sound = 'wood';
+  if (!['piano', 'wood', 'bell', 'vib'].includes(st.sound) || (st.sound === 'vib' && !hasVib)) st.sound = 'wood';
   let ctx = null, playing = false, plan = null, timer = null, raf = 0, wake = null, sources = [], vibTimers = [];
   const log = (window.__tempoLog = []);
 
@@ -66,7 +75,7 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
       <button data-v="full">풀스윙 3:1</button><button data-v="putt">퍼팅 2:1</button></div></div>
     <div class="tp-row"><span class="tp-label">빠르기</span><div class="tp-seg" data-k="step"></div></div>
     <div class="tp-row"><span class="tp-label">소리</span><div class="tp-seg" data-k="sound">
-      <button data-v="wood">나무 딱</button><button data-v="bell">맑은 종</button>${hasVib ? '<button data-v="vib">진동만</button>' : ''}</div></div>
+      <button data-v="piano">피아노</button><button data-v="wood">나무 딱</button><button data-v="bell">맑은 종</button>${hasVib ? '<button data-v="vib">진동만</button>' : ''}</div></div>
   </div>
   <div class="tp-rule">연습·친선 전용 · 정식 시합 라운드 중 사용 금지(규칙 4.3a)</div>
   <div class="tp-stage">
@@ -104,10 +113,16 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   const flash = $('.tp-flash');
 
   // ── 화면 상태 그리기
-  function stepObj() { return STEPS[st.mode][Math.min(st.step, 2)]; }
+  function myStep() {
+    const c = st.custom && st.custom[st.mode];
+    return c ? { b: c.back / F, d: c.down / F, name: '내 템포', mine: true } : null;
+  }
+  function stepList() { const m = myStep(); return m ? [...STEPS[st.mode], m] : STEPS[st.mode]; }
+  function stepObj() { const l = stepList(); return l[Math.min(st.step, l.length - 1)]; }
   function renderControls() {
-    el.querySelector('[data-k=step]').innerHTML = STEPS[st.mode].map((s, i) =>
-      `<button data-v="${i}">${s.name}<small>${s.b}/${s.d}</small></button>`).join('');
+    if (st.step > stepList().length - 1) st.step = 1;
+    el.querySelector('[data-k=step]').innerHTML = stepList().map((s, i) =>
+      `<button data-v="${i}">${s.name}<small>${s.mine ? (s.b / s.d).toFixed(1) + ':1' : s.b + '/' + s.d}</small></button>`).join('');
     el.querySelectorAll('.tp-seg').forEach((seg) => {
       const k = seg.dataset.k;
       seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(String(st[k]) === b.dataset.v)));
@@ -116,11 +131,11 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
     $('.tp-words').innerHTML = full
       ? '<span class="tp-w tp-w1">백스윙</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">다운</span>'
       : '<span class="tp-w tp-w1">백</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">임팩트</span>';
-    $('.tp-bar .bk').style.flex = full ? '3' : '2';
+    const sObj = stepObj(); $('.tp-bar .bk').style.flex = String(sObj.b / sObj.d);
     $('.tp-bar .dn').style.flex = '1';
     const s = stepObj();
     $('.tp-lb1').textContent = `${full ? '백스윙' : '백스트로크'} ${(s.b * F).toFixed(2)}초`;
-    $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${full ? '3' : '2'} : 1`;
+    $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${(s.b / s.d).toFixed(1)} : 1${s.mine ? ' (내 스윙)' : ''}`;
     $('.tp-sidechk').checked = !!st.side; el.classList.toggle('tp-side', !!st.side);
     $('.tp-clickchk').checked = !!st.click; $('.tp-clickrow').style.display = st.sound === 'vib' ? 'none' : '';
     $('.tp-lat').value = st.latency; $('.tp-latv').textContent = `${st.latency}ms`;
@@ -171,6 +186,11 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   }
   // 나무 블록처럼 짧고 또렷한 소리
   function wood(t, f, amp, dec = 0.08) { osc(t, f, amp, dec, f * 1.6); osc(t, f * 2.3, amp * 0.25, dec * 0.5); noise(t, f * 3, amp * 0.5, 0.015); }
+  // 피아노 (배음이 위로 갈수록 빨리 사라짐)
+  function piano(t, f, amp, dec = 1.1) {
+    osc(t, f, amp, dec); osc(t, f * 2, amp * 0.45, dec * 0.6); osc(t, f * 3, amp * 0.2, dec * 0.4);
+    osc(t, f * 4, amp * 0.1, dec * 0.25); noise(t, f * 6, amp * 0.12, 0.012);
+  }
   // 맑은 종소리 (배음이 어긋나 금속 느낌)
   function bell(t, f, amp, dec = 0.7) { osc(t, f, amp, dec); osc(t, f * 2.76, amp * 0.35, dec * 0.45); osc(t, f * 5.4, amp * 0.12, dec * 0.2); }
   function click(t) {
@@ -187,7 +207,10 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   function scheduleRep(i, S) {
     const { back, down, full } = plan;
     log.push({ rep: i, start: S, top: S + back, impact: S + back + down, sound: st.sound });
-    if (st.sound === 'wood') {
+    if (st.sound === 'piano') {
+      piano(S, 523.25, 0.3); piano(S + back, 659.25, 0.36); piano(S + back + down, 783.99, 0.55, 1.4);
+      if (st.click) noise(S + back + down, 2600, 0.4, 0.03);
+    } else if (st.sound === 'wood') {
       wood(S, 760, 0.35); wood(S + back, 1040, 0.45); wood(S + back + down, 520, 0.9, 0.14);
       if (st.click) noise(S + back + down, 2600, 0.5, 0.03);
     } else if (st.sound === 'bell') {

@@ -1,5 +1,6 @@
 // 러프 클리너 — 기기 안 저장소 (IndexedDB). 서버로 아무것도 보내지 않음.
 const DB = 'roughcleaner', VER = 1, ST = 'videos';
+export const SCHEMA = 2; // 2: mode(풀스윙/퍼팅) 추가, 영상 비우기(videoCleared)
 let dbp = null;
 
 function open() {
@@ -30,17 +31,25 @@ const req = r => new Promise((res, rej) => { r.onsuccess = () => res(r.result); 
 export function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 }
+// 예전 기록을 지금 형식으로 맞춘다 (저장할 때 함께 반영)
+export function normalize(rec) {
+  if (!rec) return rec;
+  if (!rec.mode) rec.mode = rec.club === '퍼터' ? 'putt' : 'full';
+  rec.schemaVersion = SCHEMA;
+  return rec;
+}
 export async function putVideo(rec) {
+  normalize(rec);
   rec.updatedAt = Date.now();
   await tx('readwrite', s => s.put(rec));
   return rec;
 }
 export async function getVideo(id) {
-  return tx('readonly', (s, set) => req(s.get(id)).then(set));
+  return normalize(await tx('readonly', (s, set) => req(s.get(id)).then(set)));
 }
 export async function listVideos() {
   const all = await tx('readonly', (s, set) => req(s.getAll()).then(set));
-  return (all || []).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
+  return (all || []).map(normalize).sort((a, b) => (b.date || '').localeCompare(a.date || '') || b.createdAt - a.createdAt);
 }
 export async function deleteVideo(id) {
   const v = await getVideo(id);
@@ -59,11 +68,12 @@ export async function updateVideo(id, patch) {
 // 영상 주소(같은 영상은 같은 주소 재사용)
 const urls = new Map();
 export function urlFor(rec) {
+  if (!rec || !rec.blob) return null;
   const key = rec.blobId || rec.id;
   if (!urls.has(key)) urls.set(key, URL.createObjectURL(rec.blob));
   return urls.get(key);
 }
-function revoke(id) { const u = urls.get(id); if (u) { URL.revokeObjectURL(u); urls.delete(id); } }
+export function revoke(id) { const u = urls.get(id); if (u) { URL.revokeObjectURL(u); urls.delete(id); } }
 
 // 저장 유지 요청 (아이폰은 홈 화면에 추가해야 잘 지켜짐)
 export async function askPersist() {
