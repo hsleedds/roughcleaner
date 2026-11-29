@@ -1,12 +1,11 @@
-// 러프 클리너 · 템포 연습 (짜장면 3:1 · 짬뽕 2:1)
+// 러프 클리너 · 템포 연습 (풀스윙 3:1 · 퍼팅 2:1)
 const F = 1 / 30;
 const STEPS = {
   full: [{ b: 21, d: 7, name: '빠름' }, { b: 24, d: 8, name: '보통' }, { b: 27, d: 9, name: '느림' }],
   putt: [{ b: 14, d: 7, name: '빠름' }, { b: 16, d: 8, name: '보통' }, { b: 18, d: 9, name: '느림' }],
 };
-const JJA = 0.215; // 짜 = 백스윙 앞 21.5%
 const KEY = 'rc.tempo.v1';
-const DEF = { mode: 'full', step: 1, sound: 'ai', repeat: 'loop', gap: 4, side: false, latency: 0, click: true };
+const DEF = { mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true };
 
 const CSS = `
 .tp-root{display:grid;gap:12px;color:var(--text,#e9efe9);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:relative}
@@ -56,18 +55,18 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   injectCSS();
   const st = load();
   const hasVib = typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function';
-  if (st.sound === 'vib' && !hasVib) st.sound = 'ai';
-  let ctx = null, manifest = null, buffers = {}, playing = false, plan = null, timer = null, raf = 0, wake = null, sources = [], vibTimers = [];
+  if (!['wood', 'bell', 'vib'].includes(st.sound) || (st.sound === 'vib' && !hasVib)) st.sound = 'wood';
+  let ctx = null, playing = false, plan = null, timer = null, raf = 0, wake = null, sources = [], vibTimers = [];
   const log = (window.__tempoLog = []);
 
   const el = document.createElement('div'); el.className = 'tp-root';
   el.innerHTML = `
   <div class="tp-head" style="display:grid;gap:10px">
     <div class="tp-row"><span class="tp-label">종류</span><div class="tp-seg" data-k="mode">
-      <button data-v="full">풀스윙 · 짜장면</button><button data-v="putt">퍼팅 · 짬뽕</button></div></div>
+      <button data-v="full">풀스윙 3:1</button><button data-v="putt">퍼팅 2:1</button></div></div>
     <div class="tp-row"><span class="tp-label">빠르기</span><div class="tp-seg" data-k="step"></div></div>
     <div class="tp-row"><span class="tp-label">소리</span><div class="tp-seg" data-k="sound">
-      <button data-v="ai">목소리·런웨이</button><button data-v="hs">목소리·HS</button><button data-v="beep">삐</button>${hasVib ? '<button data-v="vib">진동만</button>' : ''}</div></div>
+      <button data-v="wood">나무 딱</button><button data-v="bell">맑은 종</button>${hasVib ? '<button data-v="vib">진동만</button>' : ''}</div></div>
   </div>
   <div class="tp-rule">연습·친선 전용 · 정식 시합 라운드 중 사용 금지(규칙 4.3a)</div>
   <div class="tp-stage">
@@ -115,19 +114,19 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
     });
     const full = st.mode === 'full';
     $('.tp-words').innerHTML = full
-      ? '<span class="tp-w tp-w1">짜</span><span class="tp-w tp-w2">장</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">면</span>'
-      : '<span class="tp-w tp-w1">짬</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">뽕</span>';
+      ? '<span class="tp-w tp-w1">백스윙</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">다운</span>'
+      : '<span class="tp-w tp-w1">백</span><span class="tp-line"><i></i></span><span class="tp-w tp-w3 tp-top">임팩트</span>';
     $('.tp-bar .bk').style.flex = full ? '3' : '2';
     $('.tp-bar .dn').style.flex = '1';
     const s = stepObj();
     $('.tp-lb1').textContent = `${full ? '백스윙' : '백스트로크'} ${(s.b * F).toFixed(2)}초`;
     $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${full ? '3' : '2'} : 1`;
     $('.tp-sidechk').checked = !!st.side; el.classList.toggle('tp-side', !!st.side);
-    $('.tp-clickchk').checked = !!st.click; $('.tp-clickrow').style.display = st.sound === 'beep' ? '' : 'none';
+    $('.tp-clickchk').checked = !!st.click; $('.tp-clickrow').style.display = st.sound === 'vib' ? 'none' : '';
     $('.tp-lat').value = st.latency; $('.tp-latv').textContent = `${st.latency}ms`;
     $('.tp-mindtip').textContent = full
-      ? "시합에서는 소리 대신 머릿속으로 '짜자아앙 면'을 외워 보세요. 머릿속으로 외는 건 규칙 위반이 아니에요."
-      : "시합에서는 소리 대신 머릿속으로 '짬~ 뽕'을 외워 보세요. 머릿속으로 외는 건 규칙 위반이 아니에요.";
+      ? "시합에서는 소리 대신 머릿속으로 '하나, 둘, 셋'에 백스윙, '넷'에 임팩트로 세어 보세요. 머릿속으로 세는 건 규칙 위반이 아니에요."
+      : "시합에서는 소리 대신 머릿속으로 '하나, 둘'에 백스트로크, '셋'에 임팩트로 세어 보세요. 머릿속으로 세는 건 규칙 위반이 아니에요.";
     drawPose(-1, 0, 0);
   }
 
@@ -152,31 +151,28 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
     if (ctx.state !== 'running') { try { await ctx.resume(); } catch (e) {} }
     return ctx;
   }
-  async function getManifest() {
-    if (manifest) return manifest;
-    try { const r = await fetch(audioBase + 'manifest.json'); manifest = await r.json(); } catch (e) { manifest = {}; }
-    return manifest;
+  function env(g, t, amp, dec) {
+    g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(amp, t + 0.002);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dec);
   }
-  async function getBuffer(key) {
-    if (buffers[key]) return buffers[key];
-    const m = (await getManifest())[key]; if (!m) return null;
-    try {
-      const ab = await (await fetch(audioBase + m.file)).arrayBuffer();
-      const buf = await new Promise((res, rej) => { const p = ctx.decodeAudioData(ab, res, rej); if (p && p.then) p.then(res, rej); });
-      buffers[key] = { buf, pre: m.pre }; return buffers[key];
-    } catch (e) { return null; }
+  function osc(t, f, amp, dec, f0) {
+    const o = ctx.createOscillator(), g = ctx.createGain();
+    o.type = 'sine'; o.frequency.setValueAtTime(f0 || f, t);
+    if (f0) o.frequency.exponentialRampToValueAtTime(f, t + 0.012);
+    env(g, t, amp, dec); o.connect(g); g.connect(ctx.destination);
+    o.start(t); o.stop(t + dec + 0.02); sources.push(o);
   }
-  function tone(t, f, dur, amp, rel = 0.04) {
-    if (dur <= 0.01) return;
-    const g = ctx.createGain(); g.connect(ctx.destination);
-    const o1 = ctx.createOscillator(), o2 = ctx.createOscillator(), g2 = ctx.createGain();
-    o1.frequency.value = f; o2.frequency.value = f * 2; g2.gain.value = 0.25;
-    o1.connect(g); o2.connect(g2); g2.connect(g);
-    const a = amp / 1.25, r = Math.min(rel, dur / 2);
-    g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(a, t + 0.006);
-    g.gain.setValueAtTime(a, t + dur - r); g.gain.linearRampToValueAtTime(0, t + dur);
-    o1.start(t); o2.start(t); o1.stop(t + dur + 0.01); o2.stop(t + dur + 0.01); sources.push(o1, o2);
+  function noise(t, f, amp, dec) {
+    const n = Math.floor(ctx.sampleRate * dec), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
+    for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1;
+    const s = ctx.createBufferSource(), bp = ctx.createBiquadFilter(), g = ctx.createGain();
+    s.buffer = b; bp.type = 'bandpass'; bp.frequency.value = f; bp.Q.value = 2.5;
+    env(g, t, amp, dec); s.connect(bp); bp.connect(g); g.connect(ctx.destination); s.start(t); sources.push(s);
   }
+  // 나무 블록처럼 짧고 또렷한 소리
+  function wood(t, f, amp, dec = 0.08) { osc(t, f, amp, dec, f * 1.6); osc(t, f * 2.3, amp * 0.25, dec * 0.5); noise(t, f * 3, amp * 0.5, 0.015); }
+  // 맑은 종소리 (배음이 어긋나 금속 느낌)
+  function bell(t, f, amp, dec = 0.7) { osc(t, f, amp, dec); osc(t, f * 2.76, amp * 0.35, dec * 0.45); osc(t, f * 5.4, amp * 0.12, dec * 0.2); }
   function click(t) {
     const n = Math.floor(ctx.sampleRate * 0.02), b = ctx.createBuffer(1, n, ctx.sampleRate), d = b.getChannelData(0);
     for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-i / (ctx.sampleRate * 0.003)) * 0.9;
@@ -191,19 +187,14 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   function scheduleRep(i, S) {
     const { back, down, full } = plan;
     log.push({ rep: i, start: S, top: S + back, impact: S + back + down, sound: st.sound });
-    if (st.sound === 'beep') {
-      if (full) {
-        const j = back * JJA;
-        tone(S, 520, j * 0.8, 0.45); tone(S + j, 660, back - j - 0.01, 0.45, 0.03); tone(S + back, 880, down, 0.65, 0.02);
-      } else { tone(S, 520, back - 0.02, 0.3); tone(S + back, 880, down, 0.65, 0.02); }
-      if (st.click) click(S + back + down);
+    if (st.sound === 'wood') {
+      wood(S, 760, 0.35); wood(S + back, 1040, 0.45); wood(S + back + down, 520, 0.9, 0.14);
+      if (st.click) noise(S + back + down, 2600, 0.5, 0.03);
+    } else if (st.sound === 'bell') {
+      bell(S, 784, 0.25, 0.5); bell(S + back, 1047, 0.32, 0.5); bell(S + back + down, 1568, 0.5, 0.9);
+      if (st.click) noise(S + back + down, 2600, 0.45, 0.03);
     } else if (st.sound === 'vib') {
       vibAt(S, 30); if (full) vibAt(S + back, 30); vibAt(S + back + down, 60);
-    } else if (plan.voice) {
-      const s = ctx.createBufferSource(); s.buffer = plan.voice.buf; s.connect(ctx.destination);
-      const at = S - plan.voice.pre;
-      if (at >= ctx.currentTime) s.start(at); else s.start(ctx.currentTime, ctx.currentTime - at);
-      sources.push(s);
     }
   }
   function pump() {
@@ -219,17 +210,9 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
   async function start() {
     await ensureCtx();
     const s = stepObj(), full = st.mode === 'full';
-    const key = `${full ? 'full' : 'putt'}-${s.b}-${s.d}-${st.sound}`;
-    let voice = null;
-    if (st.sound === 'ai' || st.sound === 'hs') {
-      $('.tp-status').textContent = '소리를 불러오는 중…';
-      voice = await getBuffer(key);
-      if (!voice) { $('.tp-status').textContent = '목소리 파일을 못 불러와서 삐 소리로 할게요.'; }
-      else $('.tp-status').textContent = '';
-    } else $('.tp-status').textContent = '';
+    $('.tp-status').textContent = '';
     const back = s.b * F, down = s.d * F;
-    plan = { full, back, down, voice, period: back + down + Number(st.gap), next: ctx.currentTime + 0.6, count: 0, reps: [] };
-    if ((st.sound === 'ai' || st.sound === 'hs') && !voice) st.sound = 'beep';
+    plan = { full, back, down, period: back + down + Number(st.gap), next: ctx.currentTime + 0.6, count: 0, reps: [] };
     playing = true; log.length = 0;
     $('.tp-go').textContent = '멈춤'; $('.tp-go').classList.add('stop');
     pump(); timer = setInterval(pump, 50);
@@ -277,7 +260,7 @@ export function mountTempo(root, { audioBase = 'audio/' } = {}) {
     const w1 = $('.tp-w1'), w2 = $('.tp-w2'), w3 = $('.tp-w3'), line = $('.tp-line i');
     if (!w1) return;
     if (u < 0 || !plan) { [w1, w2, w3].forEach((w) => w && w.classList.remove('on', 'hit')); line.style.width = '0'; return; }
-    const { back, down, full } = plan, j = full ? back * JJA : 0;
+    const { back, down } = plan, j = 0;
     const end = back + down + 0.6;
     const active = u >= 0 && u < end;
     w1.classList.toggle('on', active);
