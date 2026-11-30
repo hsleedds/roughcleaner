@@ -5,7 +5,10 @@ const STEPS = {
   putt: [{ b: 14, d: 7, name: '빠름' }, { b: 16, d: 8, name: '보통' }, { b: 18, d: 9, name: '느림' }],
 };
 const KEY = 'rc.tempo.v1';
-const DEF = { mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true };
+// 런웨이 영상에서 뽑은 실루엣 장면 묶음(정면, 오른손잡이). 유틸리티는 우드 장면을 같이 씀
+const SPRITES = {"driver":{"file":"swing-driver.png","w":282,"h":360,"cols":10,"n":93,"top":48,"impact":59,"finish":92,"ground":354.8},"iron":{"file":"swing-iron.png","w":306,"h":360,"cols":10,"n":93,"top":39,"impact":51,"finish":92,"ground":353.7},"wood":{"file":"swing-wood.png","w":259,"h":360,"cols":10,"n":79,"top":38,"impact":49,"finish":78,"ground":353.6}};
+const SPRITE_OF = { driver: 'driver', wood: 'wood', iron: 'iron' };
+const DEF = { club: 'iron', mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true };
 
 const CSS = `
 .tp-root{display:grid;gap:12px;color:var(--text,#e9efe9);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:relative}
@@ -17,6 +20,8 @@ const CSS = `
 .tp-label{font-size:13px;color:var(--dim,#9aa89f);min-width:56px}
 .tp-stage{background:var(--panel,#18201c);border:1px solid var(--line,#2c3832);border-radius:var(--r,14px);padding:12px;display:grid;gap:10px}
 .tp-fig{width:100%;height:auto;max-height:46vh;display:block;margin:0 auto}
+.tp-spr{display:block;margin:0 auto;height:46vh;max-height:420px;max-width:100%;width:auto}
+.tp-side .tp-spr{height:30vh}
 .tp-words{display:flex;align-items:center;gap:6px;justify-content:center;font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:-1px;min-height:64px}
 .tp-w{color:#3b4a43;transition:color .05s}
 .tp-w.on{color:var(--text,#e9efe9)}
@@ -73,12 +78,15 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   <div class="tp-head" style="display:grid;gap:10px">
     <div class="tp-row"><span class="tp-label">종류</span><div class="tp-seg" data-k="mode">
       <button data-v="full">풀스윙 3:1</button><button data-v="putt">퍼팅 2:1</button></div></div>
+    <div class="tp-row tp-clubrow"><span class="tp-label">클럽</span><div class="tp-seg" data-k="club">
+      <button data-v="driver">드라이버</button><button data-v="wood">우드·유틸</button><button data-v="iron">아이언</button></div></div>
     <div class="tp-row"><span class="tp-label">빠르기</span><div class="tp-seg" data-k="step"></div></div>
     <div class="tp-row"><span class="tp-label">소리</span><div class="tp-seg" data-k="sound">
       <button data-v="piano">피아노</button><button data-v="wood">나무 딱</button><button data-v="bell">맑은 종</button>${hasVib ? '<button data-v="vib">진동만</button>' : ''}</div></div>
   </div>
   <div class="tp-rule">연습·친선 전용 · 정식 시합 라운드 중 사용 금지(규칙 4.3a)</div>
   <div class="tp-stage">
+    <canvas class="tp-spr" hidden aria-label="스윙 실루엣"></canvas>
     <svg class="tp-fig" viewBox="0 -70 300 360" aria-label="스윙 그림">
       <line x1="20" y1="278" x2="280" y2="278" stroke="#2b4436" stroke-width="3"/>
       <ellipse cx="150" cy="279" rx="62" ry="5" fill="#000" opacity=".25"/>
@@ -147,6 +155,8 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${(s.b / s.d).toFixed(1)} : 1${s.mine ? ' (내 스윙)' : ''}`;
     $('.tp-mirrorchk').checked = st.mirror !== false;
     $('.tp-fig').style.transform = st.mirror !== false ? 'scaleX(-1)' : '';
+    $('.tp-clubrow').style.display = full ? '' : 'none';
+    useSprite(full ? SPRITE_OF[st.club] || 'iron' : null);
     $('.tp-sidechk').checked = !!st.side; el.classList.toggle('tp-side', !!st.side);
     $('.tp-clickchk').checked = !!st.click; $('.tp-clickrow').style.display = st.sound === 'vib' ? 'none' : '';
     $('.tp-lat').value = st.latency; $('.tp-latv').textContent = `${st.latency}ms`;
@@ -267,9 +277,38 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     drawPose(-1, 0, 0); setWords(-1);
   }
 
+  // ── 실루엣 장면 (풀스윙). 장면이 준비되지 않았거나 퍼팅이면 아래 그림(SVG)을 씀
+  const sprImgs = {}; let spr = null;
+  function useSprite(name) {
+    const cv = $('.tp-spr'), svg = $('.tp-fig');
+    if (!name || !SPRITES[name]) { spr = null; cv.hidden = true; svg.style.display = ''; return; }
+    const m = SPRITES[name];
+    const show = () => { spr = { m, img: sprImgs[name] }; cv.width = m.w; cv.height = m.h; cv.hidden = false; svg.style.display = 'none'; drawPose(-1, 0, 0); };
+    if (sprImgs[name] && sprImgs[name].complete && sprImgs[name].naturalWidth) return show();
+    spr = null; cv.hidden = true; svg.style.display = '';
+    const im = sprImgs[name] || (sprImgs[name] = new Image());
+    im.onload = () => { if ((st.mode === 'full') && SPRITE_OF[st.club] === name) show(); };
+    if (!im.src) im.src = new URL('../img/' + m.file, import.meta.url).href;
+  }
+  function drawSprite(u, back, down) {
+    const { m, img } = spr; let f = 0;
+    if (u >= 0 && u < back) f = (u / back) * m.top;
+    else if (u >= back && u < back + down) f = m.top + ((u - back) / down) * (m.impact - m.top);
+    else if (u >= back + down && u < back + down + 0.45) f = m.impact + ((u - back - down) / 0.45) * (m.finish - m.impact);
+    else if (u >= back + down + 0.45 && u < back + down + 1.4) f = m.finish;
+    f = Math.max(0, Math.min(m.n - 1, Math.round(f)));
+    const cv = $('.tp-spr'), g = cv.getContext('2d');
+    g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, m.w, m.h);
+    if (st.mirror !== false) g.setTransform(-1, 0, 0, 1, m.w, 0);
+    g.drawImage(img, (f % m.cols) * m.w, Math.floor(f / m.cols) * m.h, m.w, m.h, 0, 0, m.w, m.h);
+    g.setTransform(1, 0, 0, 1, 0, 0);
+    // 바닥선
+    g.fillStyle = '#2b4436'; g.fillRect(0, Math.min(m.h - 2, m.ground + 1), m.w, 2);
+  }
   // ── 그림
   const ease = (x) => x * x * (3 - 2 * x);
   function drawPose(u, back, down) {
+    if (spr) { drawSprite(u, back, down); const tot0 = back + down; $('.tp-dot').style.left = (u < 0 || !tot0 ? 0 : Math.min(100, (u / tot0) * 100)) + '%'; return; }
     // 각도: 0 = 아래, 음수 = 화면 왼쪽(오른손잡이 정면 기준 백스윙)
     let arm = 0, hinge = 0;
     const full = st.mode === 'full';
