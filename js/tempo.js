@@ -5,7 +5,7 @@ const STEPS = {
   putt: [{ b: 14, d: 7, name: '빠름' }, { b: 16, d: 8, name: '보통' }, { b: 18, d: 9, name: '느림' }],
 };
 const KEY = 'rc.tempo.v1';
-const DEF = { mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true };
+const DEF = { mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true };
 
 const CSS = `
 .tp-root{display:grid;gap:12px;color:var(--text,#e9efe9);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:relative}
@@ -108,6 +108,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     <div class="tp-opts">
       <div class="tp-row"><span class="tp-label">반복</span><div class="tp-seg" data-k="repeat"><button data-v="loop">계속</button><button data-v="once">1번</button></div></div>
       <div class="tp-row"><span class="tp-label">간격</span><div class="tp-seg" data-k="gap"><button data-v="3">3초</button><button data-v="4">4초</button><button data-v="6">6초</button></div></div>
+      <label class="tp-chk"><input type="checkbox" class="tp-mirrorchk"> 거울처럼 보기 (폰을 내 앞에 두고 따라 할 때)</label>
       <label class="tp-chk"><input type="checkbox" class="tp-sidechk"> 곁눈 모드 (화면 전체 색으로 박자 표시)</label>
       <label class="tp-chk tp-clickrow"><input type="checkbox" class="tp-clickchk"> 임팩트 「딱」 소리</label>
       <div class="tp-row"><span class="tp-label">이어폰 보정</span><input type="range" class="tp-lat" min="0" max="300" step="10"><b class="tp-latv" style="min-width:64px;text-align:right"></b></div>
@@ -144,6 +145,8 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     const s = stepObj();
     $('.tp-lb1').textContent = `${full ? '백스윙' : '백스트로크'} ${(s.b * F).toFixed(2)}초`;
     $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${(s.b / s.d).toFixed(1)} : 1${s.mine ? ' (내 스윙)' : ''}`;
+    $('.tp-mirrorchk').checked = st.mirror !== false;
+    $('.tp-fig').style.transform = st.mirror !== false ? 'scaleX(-1)' : '';
     $('.tp-sidechk').checked = !!st.side; el.classList.toggle('tp-side', !!st.side);
     $('.tp-clickchk').checked = !!st.click; $('.tp-clickrow').style.display = st.sound === 'vib' ? 'none' : '';
     $('.tp-lat').value = st.latency; $('.tp-latv').textContent = `${st.latency}ms`;
@@ -160,6 +163,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     if (k === 'mode' && v !== st.mode) st.step = 1;
     st[k] = v; save(st); const was = playing; stop(); renderControls(); if (was) start();
   });
+  $('.tp-mirrorchk').addEventListener('change', (e) => { st.mirror = e.target.checked; save(st); renderControls(); });
   $('.tp-sidechk').addEventListener('change', (e) => { st.side = e.target.checked; save(st); renderControls(); });
   $('.tp-clickchk').addEventListener('change', (e) => { st.click = e.target.checked; save(st); });
   $('.tp-lat').addEventListener('input', (e) => { st.latency = Number(e.target.value); $('.tp-latv').textContent = `${st.latency}ms`; save(st); });
