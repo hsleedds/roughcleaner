@@ -79,16 +79,24 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   </div>
   <div class="tp-rule">연습·친선 전용 · 정식 시합 라운드 중 사용 금지(규칙 4.3a)</div>
   <div class="tp-stage">
-    <svg class="tp-fig" viewBox="0 0 300 300" aria-label="스윙 그림">
-      <line x1="20" y1="276" x2="280" y2="276" stroke="#2c3832" stroke-width="3"/>
-      <circle class="tp-ball" cx="150" cy="268" r="7" fill="#e9efe9"/>
-      <circle cx="150" cy="62" r="20" fill="none" stroke="#9aa89f" stroke-width="6"/>
-      <line x1="150" y1="84" x2="150" y2="170" stroke="#9aa89f" stroke-width="8" stroke-linecap="round"/>
-      <line x1="150" y1="170" x2="128" y2="272" stroke="#9aa89f" stroke-width="8" stroke-linecap="round"/>
-      <line x1="150" y1="170" x2="172" y2="272" stroke="#9aa89f" stroke-width="8" stroke-linecap="round"/>
-      <line class="tp-arm" x1="150" y1="98" x2="150" y2="178" stroke="#c9d3cc" stroke-width="7" stroke-linecap="round"/>
-      <line class="tp-club" x1="150" y1="178" x2="150" y2="266" stroke="#f2b84b" stroke-width="5" stroke-linecap="round"/>
-      <circle class="tp-head2" cx="150" cy="268" r="0" fill="#f2b84b"/>
+    <svg class="tp-fig" viewBox="0 -70 300 360" aria-label="스윙 그림">
+      <line x1="20" y1="278" x2="280" y2="278" stroke="#2b4436" stroke-width="3"/>
+      <ellipse cx="150" cy="279" rx="62" ry="5" fill="#000" opacity=".25"/>
+      <g class="tp-body" fill="#a9b8ad" stroke="#a9b8ad" stroke-linecap="round" stroke-linejoin="round">
+        <line class="tp-lgL1" stroke-width="25"/><line class="tp-lgL2" stroke-width="19"/>
+        <line class="tp-lgR1" stroke-width="25"/><line class="tp-lgR2" stroke-width="19"/>
+        <ellipse class="tp-shL" rx="13" ry="6" stroke="none"/><ellipse class="tp-shR" rx="13" ry="6" stroke="none"/>
+        <path class="tp-torso" stroke-width="6"/>
+        <line class="tp-neck" stroke-width="15"/>
+        <circle class="tp-headc" r="17" stroke="none"/>
+        <path class="tp-cap" stroke="none" fill="#8fa194"/>
+        <line class="tp-arR" stroke-width="14"/><line class="tp-arL" stroke-width="15"/>
+      </g>
+      <line class="tp-club" stroke="#c9a86a" stroke-width="4" stroke-linecap="round"/>
+      <line class="tp-chd" stroke="#c9a86a" stroke-width="9" stroke-linecap="round"/>
+      <circle class="tp-hands" r="8" fill="#8fa194"/>
+      <circle class="tp-ball" cx="150" cy="270" r="6" fill="#eef0e8"/>
+      <circle class="tp-head2" cx="150" cy="270" r="0" fill="#c9a86a" opacity=".6"/>
     </svg>
     <div class="tp-words"></div>
     <div><div class="tp-bar"><b class="bk"></b><b class="dn"></b><span class="tp-dot" style="left:0%"></span></div>
@@ -261,21 +269,46 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     // 각도: 0 = 아래, 음수 = 화면 왼쪽(오른손잡이 정면 기준 백스윙)
     let arm = 0, hinge = 0;
     const full = st.mode === 'full';
-    const TOP = full ? -115 : -22, FIN = full ? 125 : 22, HT = full ? 85 : 0;
-    if (u >= 0 && u < back) { const p = Math.pow(u / back, 0.85); arm = TOP * ease(p); hinge = HT * ease(Math.min(1, p * 1.25)); }
-    else if (u >= back && u < back + down) { const p = (u - back) / down; arm = TOP * (1 - p * p); hinge = HT * (1 - Math.pow(p, 1.6)); }
-    else if (u >= back + down && u < back + down + 0.45) { const p = (u - back - down) / 0.45; arm = FIN * ease(p); hinge = -(full ? 70 : 0) * ease(p); }
-    else if (u >= back + down + 0.45 && u < back + down + 1.4) { arm = FIN; hinge = full ? -70 : 0; }
-    const R = Math.PI / 180, P = [150, 98], La = 80, Lc = 88;
+    const TOP = full ? -120 : -22, FIN = full ? 125 : 22, HT = full ? 95 : 0;  // 탑에서 클럽이 머리 위로
+    if (u >= 0 && u < back) { const p = Math.pow(u / back, 0.85); arm = TOP * ease(p); hinge = -HT * ease(Math.min(1, p * 1.25)); }
+    else if (u >= back && u < back + down) { const p = (u - back) / down; arm = TOP * (1 - p * p); hinge = -HT * (1 - Math.pow(p, 1.6)); }
+    else if (u >= back + down && u < back + down + 0.45) { const p = (u - back - down) / 0.45; arm = FIN * ease(p); hinge = (full ? 110 : 0) * ease(p); }
+    else if (u >= back + down + 0.45 && u < back + down + 1.4) { arm = FIN; hinge = full ? 110 : 0; }
+    // 사람 실루엣 (정면, 오른손잡이). t = 백스윙 꼬임(0~1), f = 피니시 회전(0~1)
+    const R = Math.PI / 180, Lc = full ? 92 : 70;
+    const t = arm < 0 ? Math.min(1, arm / TOP) : 0, f = arm > 0 ? Math.min(1, arm / FIN) : 0;
+    const k = full ? 1 : 0.25;                       // 퍼팅은 몸이 거의 안 움직임
+    const sway = 7 * f * k - 3 * t * k;              // 골반 이동 (+ = 타깃 쪽, 화면 오른쪽)
+    const hip = [150 + sway, 166], headC = [150 + 4 * f * k - 2 * t * k, 54 + 3 * t * k];
+    const shL = [181 - 20 * t * k + 2 * f * k, 90 + 5 * t * k - 2 * f * k];   // 왼어깨(화면 오른쪽)
+    const shR = [119 - 3 * t * k + 22 * f * k, 88 - 3 * t * k + 6 * f * k];   // 오른어깨
+    const P = [(shL[0] + shR[0]) / 2, (shL[1] + shR[1]) / 2 + 6], La = 84;
     const H = [P[0] + La * Math.sin(arm * R), P[1] + La * Math.cos(arm * R)];
     const c = (arm + hinge) * R; const C = [H[0] + Lc * Math.sin(c), H[1] + Lc * Math.cos(c)];
-    const A = $('.tp-arm'), K = $('.tp-club');
-    A.setAttribute('x2', H[0].toFixed(1)); A.setAttribute('y2', H[1].toFixed(1));
-    K.setAttribute('x1', H[0].toFixed(1)); K.setAttribute('y1', H[1].toFixed(1));
-    K.setAttribute('x2', C[0].toFixed(1)); K.setAttribute('y2', C[1].toFixed(1));
+    const sa = (el, x1, y1, x2, y2) => { const e = $(el); e.setAttribute('x1', x1.toFixed(1)); e.setAttribute('y1', y1.toFixed(1)); e.setAttribute('x2', x2.toFixed(1)); e.setAttribute('y2', y2.toFixed(1)); };
+    // 다리: 왼다리(화면 오른쪽)는 버티고, 오른무릎은 피니시에서 안쪽으로
+    const kL = [170 + 3 * f * k - 4 * t * k, 222], aL = [180, 266];
+    const kR = [130 + 18 * f * k + 4 * t * k, 222 + 4 * f * k], aR = [120 + 10 * f * k, 266 - 10 * f * k];
+    sa('.tp-lgL1', hip[0] + 12, hip[1], kL[0], kL[1]); sa('.tp-lgL2', kL[0], kL[1], aL[0], aL[1]);
+    sa('.tp-lgR1', hip[0] - 12, hip[1], kR[0], kR[1]); sa('.tp-lgR2', kR[0], kR[1], aR[0], aR[1]);
+    const shoe = (el, x, y, rot) => { const e = $(el); e.setAttribute('cx', x.toFixed(1)); e.setAttribute('cy', y.toFixed(1)); e.setAttribute('transform', `rotate(${rot.toFixed(0)} ${x.toFixed(1)} ${y.toFixed(1)})`); };
+    shoe('.tp-shL', aL[0] + 5, 272, 0); shoe('.tp-shR', aR[0] - 4 + 6 * f * k, 272 - 6 * f * k, -35 * f * k);
+    // 몸통: 어깨 → 허리 → 골반
+    const wL = [hip[0] + 19, 140], wR = [hip[0] - 19, 140];
+    $('.tp-torso').setAttribute('d', `M${shR[0]},${shR[1]} L${shL[0]},${shL[1]} Q${shL[0] + 2},${(shL[1] + wL[1]) / 2} ${wL[0]},${wL[1]} L${hip[0] + 22},${hip[1] + 4} L${hip[0] - 22},${hip[1] + 4} L${wR[0]},${wR[1]} Q${shR[0] - 2},${(shR[1] + wR[1]) / 2} ${shR[0]},${shR[1]} Z`);
+    sa('.tp-neck', headC[0], headC[1] + 10, (shL[0] + shR[0]) / 2, (shL[1] + shR[1]) / 2 - 2);
+    const hc = $('.tp-headc'); hc.setAttribute('cx', headC[0].toFixed(1)); hc.setAttribute('cy', headC[1].toFixed(1));
+    $('.tp-cap').setAttribute('d', `M${headC[0] - 18},${headC[1] - 2} Q${headC[0]},${headC[1] - 26} ${headC[0] + 18},${headC[1] - 2} L${headC[0] + 24},${headC[1]} Z`);
+    // 팔: 양 어깨에서 손으로 (팔꿈치 없이 굵은 선)
+    sa('.tp-arL', shL[0] - 4, shL[1] + 4, H[0], H[1]); sa('.tp-arR', shR[0] + 4, shR[1] + 4, H[0], H[1]);
+    const hd = $('.tp-hands'); hd.setAttribute('cx', H[0].toFixed(1)); hd.setAttribute('cy', H[1].toFixed(1));
+    sa('.tp-club', H[0], H[1], C[0], C[1]);
+    const dx = Math.cos(c), dy = -Math.sin(c);       // 클럽 끝에 짧은 헤드
+    sa('.tp-chd', C[0] - 3 * dx, C[1] - 3 * dy, C[0] + 9 * dx, C[1] + 9 * dy);
     const hit = u >= back + down && u < back + down + 0.12;
     $('.tp-head2').setAttribute('r', hit ? '14' : '0');
     $('.tp-ball').setAttribute('cx', u >= back + down && u < back + down + 1.4 ? String(150 + Math.min(130, (u - back - down) * 420)) : '150');
+    $('.tp-head2').setAttribute('cx', '150');
     const tot = back + down; const dot = $('.tp-dot');
     dot.style.left = (u < 0 || !tot ? 0 : Math.min(100, (u / tot) * 100)) + '%';
   }
