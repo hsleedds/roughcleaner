@@ -8,7 +8,7 @@ const KEY = 'rc.tempo.v1';
 // 런웨이 영상에서 뽑은 실루엣 장면 묶음(정면, 오른손잡이). 유틸리티는 우드 장면을 같이 씀
 const SPRITES = {"driver":{"file":"swing-driver.png","w":289,"h":360,"cols":10,"n":93,"top":48,"impact":59,"finish":92,"ground":355.8},"iron":{"file":"swing-iron.png","w":320,"h":360,"cols":10,"n":93,"top":39,"impact":51,"finish":92,"ground":360.0},"wood":{"file":"swing-wood.png","w":312,"h":360,"cols":10,"n":79,"top":38,"impact":49,"finish":78,"ground":369.0}};
 const SPRITE_OF = { driver: 'driver', wood: 'wood', iron: 'iron' };
-const DEF = { club: 'iron', mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true };
+const DEF = { club: 'iron', mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true, hand: 'R' };
 
 const CSS = `
 .tp-root{display:grid;gap:12px;color:var(--text,#e9efe9);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:relative}
@@ -34,6 +34,16 @@ const CSS = `
 .tp-bar .bk{background:#35514a}.tp-bar .dn{background:#6b4a2c}
 .tp-dot{position:absolute;top:-3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--text,#e9efe9);box-shadow:0 0 0 3px #0c1a14}
 .tp-barlab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim,#9aa89f)}
+.tp-stagebar{display:flex;justify-content:flex-end;margin:-4px -4px -6px}
+.tp-fsbtn{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line,#2b4436);background:transparent;color:var(--dim,#9fb1a6)}
+/* 전체 화면: 그림과 시작 단추만 크게 */
+.tp-root.tp-fs{position:fixed;inset:0;z-index:50;background:var(--bg,#0c1a14);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow:hidden}
+.tp-fs .tp-head,.tp-fs .tp-rule,.tp-fs .tp-opts,.tp-fs .tp-status{display:none!important}
+.tp-fs .tp-stage{flex:1;min-height:0;border:0;background:transparent;padding:0;grid-template-rows:auto 1fr auto auto}
+.tp-fs .tp-spr{height:100%;max-height:none;min-height:0}
+.tp-fs .tp-fig{max-height:none;height:100%}
+.tp-fs .tp-gowrap{flex:none}
+@media (orientation:landscape) and (max-height:560px){.tp-fs .tp-words{font-size:20px!important;min-height:0}.tp-fs .tp-barlab{display:none}.tp-fs .tp-go{min-height:48px;font-size:18px}.tp-fs .tp-stage{gap:4px}}
 .tp-go{min-height:64px;font:inherit;font-size:22px;font-weight:800;border-radius:16px;border:0;background:var(--accent,#c9a86a);color:#0c1a14;width:100%}
 .tp-go.stop{background:var(--bad,#ef6f5e);color:#fff}
 .tp-status{min-height:20px;font-size:14px;color:var(--warn,#f2b84b);text-align:center}
@@ -78,6 +88,8 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   <div class="tp-head" style="display:grid;gap:10px">
     <div class="tp-row"><span class="tp-label">종류</span><div class="tp-seg" data-k="mode">
       <button data-v="full">풀스윙 3:1</button><button data-v="putt">퍼팅 2:1</button></div></div>
+    <div class="tp-row"><span class="tp-label">손</span><div class="tp-seg" data-k="hand">
+      <button data-v="R">오른손잡이</button><button data-v="L">왼손잡이</button></div></div>
     <div class="tp-row tp-clubrow"><span class="tp-label">클럽</span><div class="tp-seg" data-k="club">
       <button data-v="driver">드라이버</button><button data-v="wood">우드·유틸</button><button data-v="iron">아이언</button></div></div>
     <div class="tp-row"><span class="tp-label">빠르기</span><div class="tp-seg" data-k="step"></div></div>
@@ -86,6 +98,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   </div>
   <div class="tp-rule">연습·친선 전용 · 정식 시합 라운드 중 사용 금지(규칙 4.3a)</div>
   <div class="tp-stage">
+    <div class="tp-stagebar"><button class="tp-fsbtn" type="button" aria-label="전체 화면"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span class="tp-fslab">전체 화면</span></button></div>
     <canvas class="tp-spr" hidden aria-label="스윙 실루엣"></canvas>
     <svg class="tp-fig" viewBox="0 -70 300 360" aria-label="스윙 그림">
       <line x1="20" y1="278" x2="280" y2="278" stroke="#2b4436" stroke-width="3"/>
@@ -110,7 +123,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     <div><div class="tp-bar"><b class="bk"></b><b class="dn"></b><span class="tp-dot" style="left:0%"></span></div>
       <div class="tp-barlab"><span class="tp-lb1"></span><span class="tp-lb2"></span></div></div>
   </div>
-  <div style="display:grid;gap:10px">
+  <div class="tp-gowrap" style="display:grid;gap:10px">
     <button class="tp-go">시작</button>
     <div class="tp-status" aria-live="polite"></div>
     <div class="tp-opts">
@@ -154,7 +167,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     $('.tp-lb1').textContent = `${full ? '백스윙' : '백스트로크'} ${(s.b * F).toFixed(2)}초`;
     $('.tp-lb2').textContent = `${full ? '다운스윙' : '임팩트까지'} ${(s.d * F).toFixed(2)}초 · ${(s.b / s.d).toFixed(1)} : 1${s.mine ? ' (내 스윙)' : ''}`;
     $('.tp-mirrorchk').checked = st.mirror !== false;
-    $('.tp-fig').style.transform = st.mirror !== false ? 'scaleX(-1)' : '';
+    $('.tp-fig').style.transform = flipX() ? 'scaleX(-1)' : '';
     $('.tp-clubrow').style.display = full ? '' : 'none';
     useSprite(full ? SPRITE_OF[st.club] || 'iron' : null);
     $('.tp-sidechk').checked = !!st.side; el.classList.toggle('tp-side', !!st.side);
@@ -178,6 +191,9 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   $('.tp-clickchk').addEventListener('change', (e) => { st.click = e.target.checked; save(st); });
   $('.tp-lat').addEventListener('input', (e) => { st.latency = Number(e.target.value); $('.tp-latv').textContent = `${st.latency}ms`; save(st); });
   $('.tp-go').addEventListener('click', () => (playing ? stop() : start()));
+  $('.tp-fsbtn').addEventListener('click', () => setFS(!el.classList.contains('tp-fs')));
+  const onFsChange = () => { if (!document.fullscreenElement && el.classList.contains('tp-fs') && fsByApi) setFS(false); fsByApi = !!document.fullscreenElement; };
+  let fsByApi = false; document.addEventListener('fullscreenchange', onFsChange);
 
   // ── 오디오
   async function ensureCtx() {
@@ -277,6 +293,17 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     drawPose(-1, 0, 0); setWords(-1);
   }
 
+  // 그림 좌우: 영상·그림은 오른손잡이 정면. 거울 보기와 왼손잡이가 각각 한 번씩 뒤집음
+  function flipX() { return (st.mirror !== false) !== (st.hand === 'L'); }
+  // ── 전체 화면 (아이폰은 요소 전체 화면을 지원하지 않아 화면을 덮는 방식으로)
+  let fsWake = null;
+  async function setFS(on) {
+    el.classList.toggle('tp-fs', on);
+    $('.tp-fslab').textContent = on ? '닫기' : '전체 화면';
+    $('.tp-fsbtn').setAttribute('aria-label', on ? '전체 화면 닫기' : '전체 화면');
+    try { if (on && el.requestFullscreen && !document.fullscreenElement) await el.requestFullscreen(); else if (!on && document.fullscreenElement) await document.exitFullscreen(); } catch (e) {}
+    try { if (on && navigator.wakeLock) fsWake = await navigator.wakeLock.request('screen'); else if (!on && fsWake) { fsWake.release(); fsWake = null; } } catch (e) {}
+  }
   // ── 실루엣 장면 (풀스윙). 장면이 준비되지 않았거나 퍼팅이면 아래 그림(SVG)을 씀
   const sprImgs = {}; let spr = null;
   function useSprite(name) {
@@ -299,7 +326,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     f = Math.max(0, Math.min(m.n - 1, Math.round(f)));
     const cv = $('.tp-spr'), g = cv.getContext('2d');
     g.setTransform(1, 0, 0, 1, 0, 0); g.clearRect(0, 0, m.w, m.h);
-    if (st.mirror !== false) g.setTransform(-1, 0, 0, 1, m.w, 0);
+    if (flipX()) g.setTransform(-1, 0, 0, 1, m.w, 0);
     g.drawImage(img, (f % m.cols) * m.w, Math.floor(f / m.cols) * m.h, m.w, m.h, 0, 0, m.w, m.h);
     g.setTransform(1, 0, 0, 1, 0, 0);
     // 바닥선
@@ -396,6 +423,6 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
   renderControls();
 
   return {
-    destroy() { stop(); document.removeEventListener('visibilitychange', onVis); el.remove(); try { ctx && ctx.close(); } catch (e) {} },
+    destroy() { stop(); setFS(false); document.removeEventListener('fullscreenchange', onFsChange); document.removeEventListener('visibilitychange', onVis); el.remove(); try { ctx && ctx.close(); } catch (e) {} },
   };
 }
