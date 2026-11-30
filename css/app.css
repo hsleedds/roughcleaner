@@ -51,7 +51,7 @@ label{font-size:14px;color:var(--dim);display:block;margin:0 0 6px}
 .top .back{min-height:40px;padding:4px 10px}
 .view{padding:12px 12px calc(96px + var(--safe-b));max-width:1240px;margin:0 auto}
 .tabs{position:fixed;left:0;right:0;bottom:0;z-index:30;background:rgba(15,20,18,.96);backdrop-filter:blur(8px);
-  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 6px calc(6px + var(--safe-b))}
+  border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 6px calc(6px + var(--safe-b))}
 .tabs a{display:flex;flex-direction:column;align-items:center;gap:2px;color:var(--dim);text-decoration:none;font-size:13px;font-weight:600;padding:6px;border-radius:12px;min-height:48px;justify-content:center}
 .tabs a[aria-current="page"]{color:var(--accent);background:var(--panel2)}
 .tabs svg{width:22px;height:22px}
@@ -117,3 +117,28 @@ details.more summary{cursor:pointer;color:var(--dim);font-size:15px;min-height:4
 
 /* 카드 제목·안내 문구는 Roundcast처럼 세리프 */
 .empty h2,.sheet h3,.card h3{font-family:var(--serif);font-weight:700}
+
+/* ── 첫 화면 (라운드캐스트 시작 화면과 같은 형식) */
+body.is-home .top,body.is-home .tabs,body.is-home #fab{display:none!important}
+body.is-home .view{padding:0;max-width:none;margin:0}
+.home{position:relative;height:100vh;height:100dvh;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;
+  background:linear-gradient(205deg,#45584b 0%,#22392b 30%,#182e22 62%,#13281c 100%);
+  padding:calc(env(safe-area-inset-top,0px) + 44px) 20px calc(env(safe-area-inset-bottom,0px) + 28px)}
+.home-art{flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:14px 0}
+.home-bg{display:block;height:100%;max-height:560px;width:auto;max-width:100%;object-fit:contain;pointer-events:none;
+  -webkit-mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%);mask-image:radial-gradient(ellipse 50% 50% at 50% 50%,#000 60%,transparent 100%)}
+.home-top{position:relative;text-align:center}
+.home-mark{font:600 clamp(38px,11vw,60px)/1 var(--display,'Cormorant Garamond',serif);color:var(--text);letter-spacing:.01em}
+.home-mark em{font-style:italic;font-weight:500;color:var(--accent)}
+.home-mark span{display:block;font-size:.46em;letter-spacing:.32em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.home-ko{margin-top:10px;font:500 15px var(--serif,'Noto Serif KR',serif);color:var(--dim);letter-spacing:.2em}
+.home-menu{position:relative;display:grid;gap:12px;width:100%;max-width:520px;margin:0 auto}
+.home-btn{display:block;text-decoration:none;text-align:center;padding:14px 18px;min-height:64px;border-radius:14px;
+  background:rgba(8,18,13,.3);border:1px solid rgba(201,168,106,.35);-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px);transition:background .12s}
+.home-btn:active,.home-btn:focus-visible{background:rgba(8,18,13,.7)}
+.home-btn b{display:block;font:700 19px var(--serif,'Noto Serif KR',serif);letter-spacing:.12em;color:var(--accent);
+  text-shadow:0 1px 0 rgba(0,0,0,.55),0 -1px 0 rgba(255,236,190,.18)}
+.home-btn small{display:block;margin-top:3px;font-size:12.5px;color:rgba(201,168,106,.75)}
+.home-badge{position:absolute;right:12px;top:calc(env(safe-area-inset-top,0px) + 10px);font-size:11px;color:var(--dim);opacity:.7}
+@media (orientation:landscape) and (max-height:560px){.home{padding-top:16px}.home-art{padding:4px 0}.home-mark{font-size:30px}.home-ko{margin-top:4px}.home-menu{grid-template-columns:repeat(3,1fr);max-width:none}.home-btn small{display:none}}
+.homelink{display:none}

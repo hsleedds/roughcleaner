@@ -29,6 +29,7 @@ function setTitle(t, back) {
   const home = t === '라운드캐스트 코치';
   $('#logo').hidden = !home;
   $('#title').hidden = home;
+  $('#logo').onclick = () => (location.hash = '#/');
   $('#title').textContent = t;
   $('#backBtn').hidden = !back;
   $('#backBtn').onclick = () => (back === true ? history.back() : (location.hash = back));
@@ -111,16 +112,39 @@ async function route() {
   const h = location.hash.replace(/^#\/?/, '');
   const [p, a, b] = h.split('/');
   $('#fab').hidden = true;
+  document.body.classList.toggle('is-home', !p);
   if (p === 'new') return renderRegister();
   if (p === 'v' && a) return renderAnalyze(a);
   if (p === 'compare') return renderCompare(a, b);
   if (p === 'tempo') return renderTempo(a);
-  return renderLibrary();
+  if (p === 'videos') return renderLibrary();
+  return renderHome();
+}
+
+// ── 첫 화면 ───────────────────────────────────────
+const HOME_MENU = [
+  ['#/videos', '영상 분석', '내 스윙 영상을 올리고 자세·템포 보기'],
+  ['#/compare', '영상 비교', '두 스윙을 나란히 놓고 보기'],
+  ['#/tempo', '템포 연습', '소리와 실루엣으로 3:1 리듬 익히기'],
+];
+function renderHome() {
+  setTab('home');
+  view().innerHTML = `<section class="home">
+    <header class="home-top">
+      <div class="home-mark">Round<em>cast</em> <span>Coach</span></div>
+      <div class="home-ko">라운드캐스트 코치</div>
+    </header>
+    <div class="home-art"><img class="home-bg" src="img/home-bg.jpg" alt="" aria-hidden="true"></div>
+    <nav class="home-menu" aria-label="메뉴">
+      ${HOME_MENU.map(([h, t, d]) => `<a class="home-btn" href="${h}"><b>${t}</b><small>${d}</small></a>`).join('')}
+    </nav>
+    <span class="home-badge">관리자 시험판</span>
+  </section>`;
 }
 
 // ── 영상함 ────────────────────────────────────────
 async function renderLibrary() {
-  setTitle('라운드캐스트 코치', false); setTab('lib'); $('#fab').hidden = false;
+  setTitle('영상함', false); setTab('lib'); $('#fab').hidden = false;
   const vids = await store.listVideos();
   const clubs = ['전체', ...CLUBS.filter(c => vids.some(v => v.club === c))];
   if (!clubs.includes(state.filter)) state.filter = '전체';
@@ -220,7 +244,7 @@ function readForm(root) {
 async function renderRegister() {
   setTitle('영상 등록', '#/'); setTab('lib');
   const files = state.pending || [];
-  if (!files.length) { location.hash = '#/'; return; }
+  if (!files.length) { location.hash = '#/videos'; return; }
   const last = pref('last') || {};
   const d = { mode: last.mode || 'full', club: last.club || '7i', place: last.place || '연습장', view: 'face', speed: last.speed ?? 0, hand: last.hand || 'R', date: dateOf(files[0]) };
   const urls = files.map(f => URL.createObjectURL(f));
@@ -247,7 +271,7 @@ async function renderRegister() {
   });
   let order = [0, 1];
   const sw = $('#swap'); if (sw) sw.onclick = () => { order.reverse(); view().querySelectorAll('.preview-v + .dim').forEach((el, i) => el.firstChild.textContent = (order[i] === 0 ? '정면' : '뒤쪽') + ' '); };
-  $('#cancel').onclick = () => { state.pending = []; location.hash = '#/'; };
+  $('#cancel').onclick = () => { state.pending = []; location.hash = '#/videos'; };
   cleanup = () => urls.forEach(u => URL.revokeObjectURL(u));
   $('#save').onclick = async () => {
     const f = readForm(view());
@@ -277,7 +301,7 @@ async function renderRegister() {
     if (longs.length) {
       const res = await splitSwings(longs);
       if (pair && res.length === 2 && res[0].children.length && res[1].children.length) await pairSwings(res[0], res[1]);
-      location.hash = '#/'; return;
+      location.hash = '#/videos'; return;
     }
     location.hash = '#/v/' + saved[0].id + '?auto=1';
   };
@@ -345,7 +369,7 @@ async function pairSwings(A, B) {
 async function renderAnalyze(idq) {
   const [id, q] = idq.split('?');
   const rec = await store.getVideo(id);
-  if (!rec) { location.hash = '#/'; return; }
+  if (!rec) { location.hash = '#/videos'; return; }
   setTitle(`${rec.club || ''} ${VIEWS[rec.view] || ''}`.trim() || '분석', '#/'); setTab('lib');
   const url = await srcFor(rec);
   if (!url) return renderSummaryOnly(rec);
@@ -503,7 +527,7 @@ async function renderAnalyze(idq) {
   let delArmed = false;
   $('#del').onclick = async () => {
     if (!delArmed) { delArmed = true; $('#del').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { delArmed = false; const d = $('#del'); if (d) d.textContent = '삭제'; }, 3000); return; }
-    await store.deleteVideo(rec.id); toast('삭제했어요'); location.hash = '#/';
+    await store.deleteVideo(rec.id); toast('삭제했어요'); location.hash = '#/videos';
   };
 
   raf = requestAnimationFrame(tick);
@@ -544,7 +568,7 @@ async function renderSummaryOnly(rec) {
   let armed = false;
   $('#del').onclick = async () => {
     if (!armed) { armed = true; $('#del').textContent = '한 번 더 누르면 삭제'; setTimeout(() => { armed = false; const d = $('#del'); if (d) d.textContent = '기록 삭제'; }, 3000); return; }
-    await store.deleteVideo(rec.id); toast('삭제했어요'); location.hash = '#/';
+    await store.deleteVideo(rec.id); toast('삭제했어요'); location.hash = '#/videos';
   };
 }
 async function clearVideoSheet(rec) {
