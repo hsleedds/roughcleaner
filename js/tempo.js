@@ -12,7 +12,7 @@ const CSS = `
 .tp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tp-seg{display:inline-flex;background:var(--panel2,#1f2924);border:1px solid var(--line,#2c3832);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
 .tp-seg button{min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:var(--dim,#9aa89f);font:inherit;font-weight:700;font-size:15px}
-.tp-seg button[aria-pressed=true]{background:var(--accent,#7fd18b);color:#0d1a10}
+.tp-seg button[aria-pressed=true]{background:var(--accent,#c9a86a);color:#0c1a14}
 .tp-seg button small{display:block;font-size:11px;font-weight:600;opacity:.8}
 .tp-label{font-size:13px;color:var(--dim,#9aa89f);min-width:56px}
 .tp-stage{background:var(--panel,#18201c);border:1px solid var(--line,#2c3832);border-radius:var(--r,14px);padding:12px;display:grid;gap:10px}
@@ -27,15 +27,15 @@ const CSS = `
 .tp-bar{position:relative;display:flex;height:18px;border-radius:9px;overflow:hidden;gap:3px}
 .tp-bar b{display:block;height:100%}
 .tp-bar .bk{background:#35514a}.tp-bar .dn{background:#6b4a2c}
-.tp-dot{position:absolute;top:-3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--text,#e9efe9);box-shadow:0 0 0 3px #0f1412}
+.tp-dot{position:absolute;top:-3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--text,#e9efe9);box-shadow:0 0 0 3px #0c1a14}
 .tp-barlab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim,#9aa89f)}
-.tp-go{min-height:64px;font:inherit;font-size:22px;font-weight:800;border-radius:16px;border:0;background:var(--accent,#7fd18b);color:#0d1a10;width:100%}
+.tp-go{min-height:64px;font:inherit;font-size:22px;font-weight:800;border-radius:16px;border:0;background:var(--accent,#c9a86a);color:#0c1a14;width:100%}
 .tp-go.stop{background:var(--bad,#ef6f5e);color:#fff}
 .tp-status{min-height:20px;font-size:14px;color:var(--warn,#f2b84b);text-align:center}
 .tp-opts{display:grid;gap:10px;background:var(--panel,#18201c);border:1px solid var(--line,#2c3832);border-radius:var(--r,14px);padding:12px}
-.tp-opts input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--accent,#7fd18b)}
+.tp-opts input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--accent,#c9a86a)}
 .tp-chk{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:15px}
-.tp-chk input{width:22px;height:22px;accent-color:var(--accent,#7fd18b)}
+.tp-chk input{width:22px;height:22px;accent-color:var(--accent,#c9a86a)}
 .tp-rule{font-size:13px;line-height:1.5;color:#ffd9a6;background:#3a2a1c;border:1px solid #6b4a24;border-radius:10px;padding:8px 10px}
 .tp-tip{font-size:13px;color:var(--dim,#9aa89f);line-height:1.5}
 .tp-flash{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:50;transition:opacity .12s}
@@ -308,7 +308,7 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     if (S !== null) {
       if (u >= 0 && u < 0.1) doFlash('#ffffff', 's' + idx);
       else if (u >= plan.back && u < plan.back + 0.1) doFlash('#f5d547', 't' + idx);
-      else if (u >= plan.back + plan.down && u < plan.back + plan.down + 0.1) doFlash('#7fd18b', 'i' + idx);
+      else if (u >= plan.back + plan.down && u < plan.back + plan.down + 0.1) doFlash('#6fbf93', 'i' + idx);
     }
     raf = requestAnimationFrame(frame);
   }

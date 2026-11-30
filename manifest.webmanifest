@@ -1,12 +1,12 @@
 {
-  "name": "러프 클리너",
-  "short_name": "러프 클리너",
+  "name": "Roundcast Coach · 라운드캐스트 코치",
+  "short_name": "RC 코치",
   "lang": "ko",
   "start_url": "./#/",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#0f1412",
-  "theme_color": "#0f1412",
+  "background_color": "#0c1a14",
+  "theme_color": "#0c1a14",
   "icons": [
     {
       "src": "icon-192.png",
@@ -19,10 +19,9 @@
       "type": "image/png"
     },
     {
-      "src": "icon-1024.png",
-      "sizes": "1024x1024",
-      "type": "image/png",
-      "purpose": "any"
+      "src": "emblem.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
     }
   ]
 }

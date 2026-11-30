@@ -25,14 +25,14 @@ function injectStyle() {
 .dr-guide{position:absolute;left:8px;right:8px;top:8px;z-index:4;display:flex;flex-direction:column;gap:6px;align-items:flex-start;pointer-events:none}
 .dr-chip{pointer-events:auto;background:rgba(15,20,18,.82);color:var(--text,#e9efe9);border:1px solid var(--line,#2c3832);
   border-radius:999px;padding:7px 12px;font-size:14px;line-height:1.35;max-width:100%}
-.dr-chip b{color:var(--accent,#7fd18b)}
+.dr-chip b{color:var(--accent,#c9a86a)}
 .dr-chip .dr-skip{margin-left:8px;color:var(--warn,#f2b84b);text-decoration:underline;cursor:pointer;background:none;border:0;font:inherit;padding:0;min-height:0}
 .dr-res{background:rgba(15,20,18,.9)}
-.dr-res .ok{color:var(--accent,#7fd18b)} .dr-res .open{color:var(--warn,#f2b84b)} .dr-res .closed{color:#5fa8ff}
+.dr-res .ok{color:var(--accent,#c9a86a)} .dr-res .open{color:var(--warn,#f2b84b)} .dr-res .closed{color:#5fa8ff}
 .dr-bar{display:flex;gap:6px;flex-wrap:wrap;padding:8px 0;align-items:center}
 .dr-bar button{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#2c3832);
   background:var(--panel2,#1f2924);color:var(--text,#e9efe9);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.dr-bar button.on{background:var(--accent,#7fd18b);color:#0d1a10;border-color:var(--accent,#7fd18b)}
+.dr-bar button.on{background:var(--accent,#c9a86a);color:#0c1a14;border-color:var(--accent,#c9a86a)}
 .dr-bar .dr-sp{flex:1}
 .dr-loupe{position:absolute;width:110px;height:110px;border-radius:50%;border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.6);
   z-index:5;pointer-events:none;display:none;overflow:hidden;background:#000}
@@ -216,7 +216,7 @@ export function createDrawLayer(container, video, { hand = 'R', shapes = [], onC
         if (!ln) continue;
         if (ln.length === 2 && target) {
           const j = judgeBodyLine(ln[0], ln[1], target, sh.hand || hand);
-          const col = !j ? '#fff' : j.verdict === 'parallel' ? '#7fd18b' : j.verdict === 'open' ? '#f2b84b' : '#5fa8ff';
+          const col = !j ? '#fff' : j.verdict === 'parallel' ? '#6fbf93' : j.verdict === 'open' ? '#f2b84b' : '#5fa8ff';
           // 타깃 쪽으로 연장
           let a = ln[0], b = ln[1];
           if ((b.x - a.x) * (target.x - a.x) + (b.y - a.y) * (target.y - a.y) < 0) { const t = a; a = b; b = t; }

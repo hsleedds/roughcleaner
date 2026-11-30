@@ -13,7 +13,7 @@ function injectStyle() {
 .cp-seg button{border:0;border-radius:0}
 .cp-root button{min-height:44px;min-width:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line,#2c3832);
   background:var(--panel2,#1f2924);color:var(--text,#e9efe9);font:inherit;font-size:15px;font-weight:600;cursor:pointer}
-.cp-root button.on{background:var(--accent,#7fd18b);color:#0d1a10;border-color:var(--accent,#7fd18b)}
+.cp-root button.on{background:var(--accent,#c9a86a);color:#0c1a14;border-color:var(--accent,#c9a86a)}
 .cp-root button:disabled{opacity:.4}
 .cp-op[hidden]{display:none!important}
 .cp-op{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--dim,#9aa89f)}
@@ -30,7 +30,7 @@ function injectStyle() {
 .cp-tag.cp-b{left:auto;right:8px}
 .cp-bar{position:relative;height:44px;touch-action:none;cursor:pointer}
 .cp-track{position:absolute;left:0;right:0;top:20px;height:4px;background:var(--line,#2c3832);border-radius:2px}
-.cp-fill{position:absolute;left:0;top:20px;height:4px;background:var(--accent,#7fd18b);border-radius:2px}
+.cp-fill{position:absolute;left:0;top:20px;height:4px;background:var(--accent,#c9a86a);border-radius:2px}
 .cp-head{position:absolute;top:12px;width:20px;height:20px;margin-left:-10px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.6)}
 .cp-mk{position:absolute;width:3px;height:9px;margin-left:-1.5px;border-radius:1px}
 .cp-mk.cp-ma{top:8px} .cp-mk.cp-mb{top:28px}

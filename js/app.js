@@ -1,4 +1,4 @@
-// 러프 클리너 — 앱 틀: 화면 전환, 영상함, 등록, 분석 화면, 비교·템포 연결
+// 라운드캐스트 코치(구 러프 클리너) — 앱 틀: 화면 전환, 영상함, 등록, 분석 화면, 비교·템포 연결
 import * as store from './store.js';
 
 const $ = (s, el = document) => el.querySelector(s);
@@ -26,7 +26,7 @@ function pref(k, v) {
   } catch (e) { return null; }
 }
 function setTitle(t, back) {
-  const home = t === '러프 클리너';
+  const home = t === '라운드캐스트 코치';
   $('#logo').hidden = !home;
   $('#title').hidden = home;
   $('#title').textContent = t;
@@ -120,7 +120,7 @@ async function route() {
 
 // ── 영상함 ────────────────────────────────────────
 async function renderLibrary() {
-  setTitle('러프 클리너', false); setTab('lib'); $('#fab').hidden = false;
+  setTitle('라운드캐스트 코치', false); setTab('lib'); $('#fab').hidden = false;
   const vids = await store.listVideos();
   const clubs = ['전체', ...CLUBS.filter(c => vids.some(v => v.club === c))];
   if (!clubs.includes(state.filter)) state.filter = '전체';
@@ -515,7 +515,7 @@ async function renderAnalyze(idq) {
 // 「이 템포로 연습하기」 — 실제 초를 알 때만(배속을 알아야 함)
 function setPractice(btn, rec, t) {
   if (!btn) return;
-  const ok = t && t.ratio && rec.speed && t.back > 0.2 && t.back < 3 && t.down > 0.08 && t.down < 1.2;
+  const ok = t && t.ratio > 1.2 && t.ratio < 6 && rec.speed && t.back > 0.2 && t.back < 3 && t.down > 0.08 && t.down < 1.2;
   btn.hidden = !ok;
   btn.onclick = () => {
     pref('myTempo', { mode: rec.mode || 'full', back: t.back, down: t.down, from: rec.id, date: rec.date || today() });
