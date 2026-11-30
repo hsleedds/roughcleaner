@@ -14,15 +14,16 @@ const CSS = `
 .tp-root{display:grid;gap:12px;color:var(--text,#e9efe9);font-family:-apple-system,"Apple SD Gothic Neo","Noto Sans KR",sans-serif;position:relative}
 .tp-row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .tp-seg{display:inline-flex;background:var(--panel2,#1f2924);border:1px solid var(--line,#2c3832);border-radius:12px;padding:3px;gap:3px;flex-wrap:wrap}
-.tp-seg button{min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:transparent;color:var(--dim,#9aa89f);font:inherit;font-weight:700;font-size:15px}
-.tp-seg button[aria-pressed=true]{background:var(--accent,#c9a86a);color:#0c1a14}
+.tp-seg button{min-height:44px;padding:8px 12px;border:0;border-radius:9px;background:#4b4834;background:color-mix(in srgb,#c9a86a 30%,var(--bg,#0c1a14));color:var(--text,#eef0e8);font:inherit;font-weight:700;font-size:15px}
+.tp-seg{gap:4px}
+.tp-seg button[aria-pressed=true],.tp-seg button:active{background:#a38a5a;background:color-mix(in srgb,#c9a86a 70%,var(--bg,#0c1a14));color:#0c1a14}
 .tp-seg button small{display:block;font-size:11px;font-weight:600;opacity:.8}
 .tp-label{font-size:13px;color:var(--dim,#9aa89f);min-width:56px}
 .tp-stage{background:var(--panel,#18201c);border:1px solid var(--line,#2c3832);border-radius:var(--r,14px);padding:12px;display:grid;gap:10px}
 .tp-fig{width:100%;height:auto;max-height:46vh;display:block;margin:0 auto}
 .tp-spr{display:block;margin:0 auto;height:46vh;max-height:420px;max-width:100%;width:auto}
 .tp-side .tp-spr{height:30vh}
-.tp-words{display:flex;align-items:center;gap:6px;justify-content:center;font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:-1px;min-height:64px}
+.tp-words{display:none!important;align-items:center;gap:6px;justify-content:center;font-size:clamp(30px,9vw,52px);font-weight:900;letter-spacing:-1px;min-height:64px}
 .tp-w{color:#3b4a43;transition:color .05s}
 .tp-w.on{color:var(--text,#e9efe9)}
 .tp-w.tp-top.on{color:var(--ph-top,#f5d547)}
@@ -34,11 +35,14 @@ const CSS = `
 .tp-bar .bk{background:#35514a}.tp-bar .dn{background:#6b4a2c}
 .tp-dot{position:absolute;top:-3px;width:24px;height:24px;margin-left:-12px;border-radius:50%;background:var(--text,#e9efe9);box-shadow:0 0 0 3px #0c1a14}
 .tp-barlab{display:flex;justify-content:space-between;font-size:12px;color:var(--dim,#9aa89f)}
+.tp-fig.tp-gold .tp-body{fill:#c9a86a;stroke:#c9a86a}
+.tp-fig.tp-gold .tp-cap{fill:#a98c55}
 .tp-stagebar{display:flex;justify-content:flex-end;gap:8px;margin:-4px -4px -6px}
-.tp-mirbtn{display:none;min-height:44px;padding:0 12px;font:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line,#2b4436);background:transparent;color:var(--dim,#9fb1a6)}
-.tp-mirbtn[aria-pressed=true]{background:var(--accent,#c9a86a);color:#0c1a14;border-color:transparent;font-weight:700}
+.tp-mirbtn{display:none;min-height:44px;padding:0 12px;font:inherit;font-size:14px;border-radius:12px;border:0;background:#4b4834;background:color-mix(in srgb,#c9a86a 30%,var(--bg,#0c1a14));color:var(--text,#eef0e8)}
+.tp-mirbtn[aria-pressed=true],.tp-mirbtn:active{background:#a38a5a;background:color-mix(in srgb,#c9a86a 70%,var(--bg,#0c1a14));color:#0c1a14;font-weight:700}
 .tp-fs .tp-mirbtn{display:inline-flex;align-items:center}
-.tp-fsbtn{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;border-radius:12px;border:1px solid var(--line,#2b4436);background:transparent;color:var(--dim,#9fb1a6)}
+.tp-fsbtn{min-height:44px;padding:0 12px;display:inline-flex;align-items:center;gap:6px;font:inherit;font-size:14px;border-radius:12px;border:0;background:#4b4834;background:color-mix(in srgb,#c9a86a 30%,var(--bg,#0c1a14));color:var(--text,#eef0e8)}
+.tp-fsbtn:active{background:#a38a5a;background:color-mix(in srgb,#c9a86a 70%,var(--bg,#0c1a14));color:#0c1a14}
 /* 전체 화면: 그림과 시작 단추만 크게 */
 .tp-root.tp-fs{position:fixed;inset:0;z-index:50;background:var(--bg,#0c1a14);padding:max(12px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;align-items:stretch;gap:10px;overflow:hidden}
 .tp-fs .tp-head,.tp-fs .tp-rule,.tp-fs .tp-opts,.tp-fs .tp-status{display:none!important}
@@ -47,8 +51,9 @@ const CSS = `
 .tp-fs .tp-fig{max-height:none;height:100%}
 .tp-fs .tp-gowrap{flex:none}
 @media (orientation:landscape) and (max-height:560px){.tp-fs .tp-words{font-size:20px!important;min-height:0}.tp-fs .tp-barlab{display:none}.tp-fs .tp-go{min-height:48px;font-size:18px}.tp-fs .tp-stage{gap:4px}}
-.tp-go{min-height:64px;font:inherit;font-size:22px;font-weight:800;border-radius:16px;border:0;background:var(--accent,#c9a86a);color:#0c1a14;width:100%}
-.tp-go.stop{background:var(--bad,#ef6f5e);color:#fff}
+.tp-go{min-height:64px;font:inherit;font-size:22px;font-weight:800;border-radius:16px;border:0;background:#4b4834;background:color-mix(in srgb,#c9a86a 30%,var(--bg,#0c1a14));color:var(--text,#eef0e8);width:100%}
+.tp-go:active{background:#a38a5a;background:color-mix(in srgb,#c9a86a 70%,var(--bg,#0c1a14));color:#0c1a14}
+.tp-go.stop{background:#2f744f;background:color-mix(in srgb,#3f9a6c 70%,var(--bg,#0c1a14));color:#fff}
 .tp-status{min-height:20px;font-size:14px;color:var(--warn,#f2b84b);text-align:center}
 .tp-opts{display:grid;gap:10px;background:var(--panel,#18201c);border:1px solid var(--line,#2c3832);border-radius:var(--r,14px);padding:12px}
 .tp-opts input[type=range]{flex:1;min-width:140px;height:44px;accent-color:var(--accent,#c9a86a)}
@@ -335,12 +340,16 @@ export function mountTempo(root, { custom = null, useCustom = false } = {}) {
     if (flipX()) g.setTransform(-1, 0, 0, 1, m.w, 0);
     g.drawImage(img, (f % m.cols) * m.w, Math.floor(f / m.cols) * m.h, m.w, m.h, 0, 0, m.w, m.h);
     g.setTransform(1, 0, 0, 1, 0, 0);
+    if (isGold(u, back, down)) { g.globalCompositeOperation = 'source-atop'; g.fillStyle = '#c9a86a'; g.fillRect(0, 0, m.w, m.h); g.globalCompositeOperation = 'source-over'; }
     // 바닥선
     g.fillStyle = '#2b4436'; g.fillRect(0, Math.min(m.h - 2, m.ground + 1), m.w, 2);
   }
+  // 다운스윙이 시작되면(탑 이후) 피니시까지 사람을 금색으로
+  const isGold = (u, back, down) => u >= back && u < back + down + 1.4;
   // ── 그림
   const ease = (x) => x * x * (3 - 2 * x);
   function drawPose(u, back, down) {
+    $('.tp-fig').classList.toggle('tp-gold', isGold(u, back, down));
     if (spr) { drawSprite(u, back, down); const tot0 = back + down; $('.tp-dot').style.left = (u < 0 || !tot0 ? 0 : Math.min(100, (u / tot0) * 100)) + '%'; return; }
     // 각도: 0 = 아래, 음수 = 화면 왼쪽(오른손잡이 정면 기준 백스윙)
     let arm = 0, hinge = 0;
