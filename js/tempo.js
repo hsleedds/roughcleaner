@@ -6,7 +6,7 @@ const STEPS = {
 };
 const KEY = 'rc.tempo.v1';
 // 런웨이 영상에서 뽑은 실루엣 장면 묶음(정면, 오른손잡이). 유틸리티는 우드 장면을 같이 씀
-const SPRITES = {"driver":{"file":"swing-driver.png","w":282,"h":360,"cols":10,"n":93,"top":48,"impact":59,"finish":92,"ground":354.8},"iron":{"file":"swing-iron.png","w":306,"h":360,"cols":10,"n":93,"top":39,"impact":51,"finish":92,"ground":353.7},"wood":{"file":"swing-wood.png","w":259,"h":360,"cols":10,"n":79,"top":38,"impact":49,"finish":78,"ground":353.6}};
+const SPRITES = {"driver":{"file":"swing-driver.png","w":289,"h":360,"cols":10,"n":93,"top":48,"impact":59,"finish":92,"ground":355.8},"iron":{"file":"swing-iron.png","w":320,"h":360,"cols":10,"n":93,"top":39,"impact":51,"finish":92,"ground":360.0},"wood":{"file":"swing-wood.png","w":312,"h":360,"cols":10,"n":79,"top":38,"impact":49,"finish":78,"ground":369.0}};
 const SPRITE_OF = { driver: 'driver', wood: 'wood', iron: 'iron' };
 const DEF = { club: 'iron', mode: 'full', step: 1, sound: 'wood', repeat: 'loop', gap: 4, side: false, latency: 0, click: true, mirror: true };
 
